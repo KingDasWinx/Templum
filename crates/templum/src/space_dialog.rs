@@ -24,10 +24,39 @@ use crate::sidebar;
 use crate::theme::{Theme, Ui};
 use crate::workspace::{Space, Workspace, show_notification};
 
-/// The colors a workspace can take, by name: the cards' labels, and the accent.
-pub(crate) const COLORS: [&str; 7] = [
-    "red", "yellow", "green", "cyan", "blue", "magenta", "accent",
+/// The colors a workspace can take, by name, in the swatches' order: the cards' labels, the hue
+/// halfway between each two of them (`BETWEEN`), gray, and the accent. All come from the theme.
+pub(crate) const COLORS: [&str; 14] = [
+    "red", "orange", "yellow", "lime", "green", "teal", "cyan", "sky", "blue", "purple", "magenta",
+    "pink", "gray", "accent",
 ];
+
+/// The colors drawn halfway between two labels' hues, so they follow the theme like the labels.
+const BETWEEN: [(&str, Label, Label); 6] = [
+    ("orange", Label::Red, Label::Yellow),
+    ("lime", Label::Yellow, Label::Green),
+    ("teal", Label::Green, Label::Cyan),
+    ("sky", Label::Cyan, Label::Blue),
+    ("purple", Label::Blue, Label::Magenta),
+    ("pink", Label::Magenta, Label::Red),
+];
+
+/// The color halfway between `a` and `b`: the hue on the shorter way round the wheel, the mean
+/// saturation and lightness. (Mixing in RGB instead turns two pastels into a gray.)
+fn halfway(a: Hsla, b: Hsla) -> Hsla {
+    let mut step = b.h - a.h;
+    if step > 0.5 {
+        step -= 1.0;
+    } else if step < -0.5 {
+        step += 1.0;
+    }
+    Hsla {
+        h: (a.h + step / 2.0).rem_euclid(1.0),
+        s: (a.s + b.s) / 2.0,
+        l: (a.l + b.l) / 2.0,
+        a: 1.0,
+    }
+}
 
 /// How a workspace shows: an image, else an icon, else its initials; its color tints them.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -66,15 +95,24 @@ pub(crate) fn icon_name(icon: IconName) -> &'static str {
 
 /// A color by its name, in `theme`.
 pub(crate) fn tint(color: &str, theme: &Theme) -> Option<Hsla> {
-    if color == "accent" {
-        return Some(theme.ui.accent);
+    let label = |l: Label| hsla(theme.palette.ansi[l.ansi()], 1.0);
+    match color {
+        "accent" => return Some(theme.ui.accent),
+        // The theme's bright black.
+        "gray" => return Some(hsla(theme.palette.ansi[8], 1.0)),
+        _ => {}
     }
-    let label = Label::ALL.into_iter().find(|l| l.name() == color)?;
-    Some(hsla(theme.palette.ansi[label.ansi()], 1.0))
+    if let Some((_, a, b)) = BETWEEN.iter().find(|(n, _, _)| *n == color) {
+        return Some(halfway(label(*a), label(*b)));
+    }
+    Label::ALL
+        .into_iter()
+        .find(|l| l.name() == color)
+        .map(label)
 }
 
 /// The icons shown before anything is typed in the dialog's search.
-pub(crate) const SUGGESTED: [&str; 24] = [
+pub(crate) const SUGGESTED: [&str; 48] = [
     "rocket",
     "folder",
     "code",
@@ -99,6 +137,30 @@ pub(crate) const SUGGESTED: [&str; 24] = [
     "music",
     "camera",
     "coffee",
+    "git-branch",
+    "bot",
+    "brain",
+    "layers",
+    "settings",
+    "shield",
+    "key",
+    "smartphone",
+    "users",
+    "message-circle",
+    "mail",
+    "calendar",
+    "file-text",
+    "pencil",
+    "palette",
+    "image",
+    "video",
+    "shopping-cart",
+    "store",
+    "wallet",
+    "chart-line",
+    "graduation-cap",
+    "leaf",
+    "trophy",
 ];
 
 /// The most icons a search shows: the grid is drawn every frame.
@@ -314,24 +376,28 @@ impl SpaceDialog {
         let fg = hsla(self.theme.palette.foreground, 1.0);
         let chosen = self.look.color.clone();
         let colors = std::iter::once(None).chain(COLORS.iter().map(|c| Some(c.to_string())));
-        div().flex().gap(px(8.0)).children(colors.map(|color| {
-            let fill = color.as_deref().and_then(|c| tint(c, &self.theme));
-            let on = chosen == color;
-            let id = format!("space-color-{}", color.as_deref().unwrap_or("none"));
-            div()
-                .id(ElementId::Name(id.into()))
-                .size(px(22.0))
-                .rounded_full()
-                .cursor_pointer()
-                .border_2()
-                .border_color(if on { fg } else { ui.hairline })
-                .when_some(fill, |el, fill| el.bg(fill))
-                .on_click(cx.listener(move |d, _: &ClickEvent, _, cx| {
-                    d.look.color = color.clone();
-                    cx.notify();
-                }))
-                .test_support()
-        }))
+        div()
+            .flex()
+            .flex_wrap()
+            .gap(px(8.0))
+            .children(colors.map(|color| {
+                let fill = color.as_deref().and_then(|c| tint(c, &self.theme));
+                let on = chosen == color;
+                let id = format!("space-color-{}", color.as_deref().unwrap_or("none"));
+                div()
+                    .id(ElementId::Name(id.into()))
+                    .size(px(22.0))
+                    .rounded_full()
+                    .cursor_pointer()
+                    .border_2()
+                    .border_color(if on { fg } else { ui.hairline })
+                    .when_some(fill, |el, fill| el.bg(fill))
+                    .on_click(cx.listener(move |d, _: &ClickEvent, _, cx| {
+                        d.look.color = color.clone();
+                        cx.notify();
+                    }))
+                    .test_support()
+            }))
     }
 
     fn icons(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -686,7 +752,41 @@ mod tests {
         let theme = Theme::new("t", templum_terminal::Palette::default(), None, None);
         assert_eq!(tint("accent", &theme), Some(theme.ui.accent));
         assert!(COLORS.iter().all(|c| tint(c, &theme).is_some()));
-        assert_eq!(tint("pink", &theme), None);
+        assert_eq!(tint("beige", &theme), None);
+    }
+
+    #[test]
+    fn create_workspace_offers_every_color() {
+        let tools = templum_mcp::control::list();
+        let create = tools["tools"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|t| t["name"] == "create_workspace")
+            .expect("create_workspace");
+        let offered = &create["inputSchema"]["properties"]["color"]["enum"];
+        assert_eq!(*offered, serde_json::json!(COLORS));
+    }
+
+    #[test]
+    fn the_colors_between_take_the_shorter_way_round() {
+        let hue = |h: f32| Hsla {
+            h,
+            s: 0.6,
+            l: 0.5,
+            a: 1.0,
+        };
+        // Red at 0.95 and yellow at 0.15 meet at 0.05, not at 0.55 (cyan).
+        assert!((halfway(hue(0.95), hue(0.15)).h - 0.05).abs() < 1e-4);
+        assert!((halfway(hue(0.15), hue(0.95)).h - 0.05).abs() < 1e-4);
+        assert!((halfway(hue(0.3), hue(0.5)).h - 0.4).abs() < 1e-4);
+        // Each one differs from both of its labels in the default theme.
+        let theme = Theme::new("t", templum_terminal::Palette::default(), None, None);
+        for (name, a, b) in BETWEEN {
+            let between = tint(name, &theme).unwrap();
+            assert!(Some(between) != tint(a.name(), &theme), "{name}");
+            assert!(Some(between) != tint(b.name(), &theme), "{name}");
+        }
     }
 
     #[test]

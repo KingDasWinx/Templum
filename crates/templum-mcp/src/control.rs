@@ -419,7 +419,10 @@ pub fn list() -> Value {
                     "folder": { "type": "string", "description": "Its project's folder: its blocks start there." },
                     "color": {
                         "type": "string",
-                        "enum": ["red", "yellow", "green", "cyan", "blue", "magenta", "accent"],
+                        "enum": [
+                            "red", "orange", "yellow", "lime", "green", "teal", "cyan", "sky", "blue",
+                            "purple", "magenta", "pink", "gray", "accent",
+                        ],
                     },
                 },
                 "required": ["name"],

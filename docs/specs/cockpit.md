@@ -372,12 +372,17 @@ Replaces the sidebar's **Rename…**, which becomes **Edit…** everywhere. A di
 
 - A **preview tile** at the top: the sidebar tile as it will look.
 - **Name:** a text field; empty is refused, as today.
-- **Color:** eight swatches: none, red, yellow, green, cyan, blue, magenta, and the accent; drawn from the theme.
+- **Color:** fifteen swatches, wrapping: none, red, orange, yellow, lime, green, teal, cyan, sky, blue, purple,
+  magenta, pink, gray, and the accent; drawn from the theme. The six kanban label colors are its ANSI colors, each
+  color between two of them takes the hue halfway round the wheel (orange between red and yellow…), and gray is its
+  bright black.
 - **Icon:** a grid of Lucide icons, 36 px each, with a search field above it that filters by name
   (`IconName::ALL`, 1,818 icons; "git" shows `git-branch`, `git-commit`…). The chosen icon is ringed. A first row
-  of 24 suggested icons shows before any search: rocket, folder, code, terminal, server, database, globe, bug,
+  of 48 suggested icons shows before any search: rocket, folder, code, terminal, server, database, globe, bug,
   flask-conical, book, briefcase, house, heart, star, zap, cloud, cpu, package, wrench, test-tube, gamepad-2,
-  music, camera, coffee.
+  music, camera, coffee, git-branch, bot, brain, layers, settings, shield, key, smartphone, users,
+  message-circle, mail, calendar, file-text, pencil, palette, image, video, shopping-cart, store, wallet,
+  chart-line, graduation-cap, leaf, trophy.
 - **Image:** **Choose an image…** opens the system's file picker (PNG, JPG, JPEG, WebP, SVG); the file is copied
   to `<data folder>/workspaces/icons/<id>.<ext>` (replacing an older one) and shown instead of the icon, cropped to
   the tile's rounded square. **Remove image** goes back to the icon. A file over 4 MB is refused with a message.
