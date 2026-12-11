@@ -376,17 +376,18 @@ impl SpaceDialog {
         let fg = hsla(self.theme.palette.foreground, 1.0);
         let chosen = self.look.color.clone();
         let colors = std::iter::once(None).chain(COLORS.iter().map(|c| Some(c.to_string())));
+        // Fifteen swatches of 20 px, 6 px apart, are 384 px: one row in the dialog's 414.
         div()
             .flex()
             .flex_wrap()
-            .gap(px(8.0))
+            .gap(px(6.0))
             .children(colors.map(|color| {
                 let fill = color.as_deref().and_then(|c| tint(c, &self.theme));
                 let on = chosen == color;
                 let id = format!("space-color-{}", color.as_deref().unwrap_or("none"));
                 div()
                     .id(ElementId::Name(id.into()))
-                    .size(px(22.0))
+                    .size(px(20.0))
                     .rounded_full()
                     .cursor_pointer()
                     .border_2()
