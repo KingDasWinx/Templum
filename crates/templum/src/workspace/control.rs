@@ -533,8 +533,10 @@ impl Workspace {
             .as_deref()
             .filter(|c| !crate::space_dialog::COLORS.contains(c))
         {
+            let (last, rest) = crate::space_dialog::COLORS.split_last().unwrap();
             return refuse(format!(
-                "{color} isn't a workspace color: red, yellow, green, cyan, blue, magenta or accent."
+                "{color} isn't a workspace color: {} or {last}.",
+                rest.join(", ")
             ));
         }
         let id = self.make_space();

@@ -395,7 +395,7 @@ fn create_workspace_makes_one_without_showing_it(cx: &mut TestAppContext) {
         "create_workspace",
         json!({"name": "X", "color": "#ff0000"}),
     );
-    assert!(failed && text.contains("red, yellow, green"), "{text}");
+    assert!(failed && text.contains("red, orange, yellow"), "{text}");
 }
 
 /// `add_block`'s `shell` opens a shell of this computer's own list, by the name `list_shells`

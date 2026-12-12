@@ -1970,7 +1970,7 @@ mod tests {
     fn an_unknown_color_or_icon_keeps_the_rest_of_the_index() {
         let d = tempfile::tempdir().unwrap();
         let text = r#"{"version":1,"workspaces":[
-            {"id":"default","name":"Main","icon":"no-such-icon","color":"orange",
+            {"id":"default","name":"Main","icon":"no-such-icon","color":"beige",
              "image":7,"folder":["x"],"stopped":"yes"},
             {"id":"w2","name":"Side","icon":"rocket","color":"accent","stopped":true}
         ],"active":1}"#;
